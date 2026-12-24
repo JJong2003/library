@@ -1,0 +1,243 @@
+syntax = "proto3";
+
+package library.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+
+option go_package = "github.com/JJong2003/library-proto/gen/library/v1;libraryv1";
+
+// 출판사
+message Publisher {
+  uint64 id = 1; // 출판사 고유 id
+  string name = 2; // 출판사 이름
+}
+
+// 저자
+message Author {
+  string name = 1; // 저자 이름
+  optional int32 birth_year = 2; // 저자 출생연도, 모르면 비움
+  uint64 id = 3; // 저자 고유 id (동명이인 구분)
+}
+
+// 카테고리는 삭제 -> isbn으로 검색 가능
+message Book {
+  string title = 1; // 제목
+  repeated uint64 authors = 2; // 저자 (공동 저자). 순서가 저자 표시 순서이다.
+  uint64 publisher_id = 3; // 출판사
+  string isbn = 4; // ISBN
+  optional int32 published_year = 5; // 출간 연도
+  uint64 id = 6; // 테이블에서 찾을 수 있는 고유 id
+}
+
+message BookDetail {
+  Book book = 1;
+  Publisher publisher = 2;
+  repeated Author authors = 3;
+}
+
+// 도서 관리 서비스
+service BookService {
+  // 등록
+  rpc CreateBook(CreateBookRequest) returns (Book);
+  rpc CreatePublisher(CreatePublisherRequest) returns (Publisher);
+  rpc CreateAuthor(CreateAuthorRequest) returns (Author);
+
+  // 하나 읽기
+  // book은 저자와 출판사도 같이 넘긴다.
+  rpc GetBook(GetBookRequest) returns (BookDetail);
+  // 메시지(구조체)를 그대로 반환한다.
+  rpc GetPublisher(GetPublisherRequest) returns (Publisher);
+  rpc GetAuthor(GetAuthorRequest) returns (Author);
+
+  // 목록 읽기
+  rpc ListBooks(ListBooksRequest) returns (ListBooksResponse);
+  rpc ListPublishers(ListPublishersRequest) returns (ListPublishersResponse);
+  rpc ListAuthors(ListAuthorsRequest) returns (ListAuthorsResponse);
+
+  // 수정
+  rpc UpdateBook(UpdateBookRequest) returns (Book);
+  rpc UpdatePublisher(UpdatePublisherRequest) returns (Publisher);
+  rpc UpdateAuthor(UpdateAuthorRequest) returns (Author);
+
+  // 삭제
+  rpc DeleteBook(DeleteBookRequest) returns (google.protobuf.Empty);
+  rpc DeletePublisher(DeletePublisherRequest) returns (google.protobuf.Empty);
+  rpc DeleteAuthor(DeleteAuthorRequest) returns (google.protobuf.Empty);
+}
+
+/*
+   등록
+
+   공통: create 과정에서 id는 서버가 결정하는 일이다.
+        따라서 누군가 객체를 새로 만들려고 했을 때 id는 무시되어야 한다.
+*/
+
+message CreateBookRequest {
+  // book.id는 무시
+  Book book = 1;
+}
+
+message CreatePublisherRequest {
+  // publisher.id는 무시
+  Publisher publisher = 1;
+}
+
+message CreateAuthorRequest {
+  // author.id는 무시
+  Author author = 1;
+}
+
+/*
+   하나 읽기
+*/
+
+message GetBookRequest {
+  uint64 id = 1; // 읽을 책의 id
+}
+
+message GetPublisherRequest {
+  uint64 id = 1; // 읽을 출판사의 id
+}
+
+message GetAuthorRequest {
+  uint64 id = 1; // 읽을 저자의 id
+}
+
+/*
+   목록 읽기
+*/
+
+//              정렬 옵션
+// 기준과 방향은 각 요청의 SortOption으로 선택
+// 지정하지 않으면 id 내림차순
+//
+// 값이 같으면 아래 순서로 비교하고, 마지막은 항상 id로 끝내 순서를 고정
+// 책   : 선택한 기준, 제목, 첫 번째 저자 이름, 출판사 이름, id
+// 출판사: 출판사 이름, id
+// 저자  : 선택한 기준, 저자 이름, 출생연도, id
+
+message ListBooksRequest {
+  enum SortOption {
+    SORT_OPTION_UNSPECIFIED = 0; // id 내림차순 (최근 등록 순)
+    SORT_OPTION_TITLE_ASC = 1; // 제목 오름차순
+    SORT_OPTION_TITLE_DESC = 2; // 제목 내림차순
+    SORT_OPTION_AUTHOR_ASC = 3; // 첫 번째 저자 이름 오름차순
+    SORT_OPTION_AUTHOR_DESC = 4; // 첫 번째 저자 이름 내림차순
+    SORT_OPTION_PUBLISHER_ASC = 5; // 출판사 이름 오름차순
+    SORT_OPTION_PUBLISHER_DESC = 6; // 출판사 이름 내림차순
+    SORT_OPTION_PUBLISHED_YEAR_ASC = 7; // 출간 연도 오름차순
+    SORT_OPTION_PUBLISHED_YEAR_DESC = 8; // 출간 연도 내림차순
+  }
+
+  // 한 번에 받을 최대 개수. 0이면 50개, 최대 1000개.
+  // 1000개인 이유: 많은 양을 한 번에 넘기면 부하가 있을 수도(적은 양이지만), 모두 다 안 볼 가능성이 높음.
+  uint32 page_size = 1;
+  SortOption sort_option = 2;
+
+  // 이전 응답에서 받은 next_page_token을 그대로 돌려받는다.
+  // 첫 요청에는 받을 토큰이 없으므로 비운다. 이 경우에는 처음부터 페이지를 준다.
+  string page_token = 3;
+}
+
+message ListBooksResponse {
+  repeated BookDetail books = 1;
+  // 다음 페이지를 요청할 때 쓰는 토큰.
+  // 비어 있으면 마지막 페이지이다.
+  string next_page_token = 2;
+}
+
+message ListPublishersRequest {
+  enum SortOption {
+    SORT_OPTION_UNSPECIFIED = 0; // id 내림차순 (최근 등록 순)
+    SORT_OPTION_NAME_ASC = 1; // 출판사 이름 오름차순
+    SORT_OPTION_NAME_DESC = 2; // 출판사 이름 내림차순
+  }
+
+  // 한 번에 받을 최대 개수. 0이면 50개, 최대 1000개.
+  uint32 page_size = 1;
+  SortOption sort_option = 2;
+
+  // 이전 응답에서 받은 next_page_token을 그대로 돌려받는다.
+  // 첫 요청에는 받을 토큰이 없으므로 비운다. 이 경우에는 처음부터 페이지를 준다.
+  string page_token = 3;
+}
+
+message ListPublishersResponse {
+  repeated Publisher publishers = 1;
+  // 다음 페이지를 요청할 때 쓰는 토큰.
+  // 비어 있으면 마지막 페이지이다.
+  string next_page_token = 2;
+}
+
+message ListAuthorsRequest {
+  enum SortOption {
+    SORT_OPTION_UNSPECIFIED = 0; // id 내림차순 (최근 등록 순)
+    SORT_OPTION_NAME_ASC = 1; // 저자 이름 오름차순
+    SORT_OPTION_NAME_DESC = 2; // 저자 이름 내림차순
+    SORT_OPTION_BIRTH_YEAR_ASC = 3; // 출생연도 오름차순
+    SORT_OPTION_BIRTH_YEAR_DESC = 4; // 출생연도 내림차순
+  }
+
+  // 한 번에 받을 최대 개수. 0이면 50개, 최대 1000개.
+  uint32 page_size = 1;
+  SortOption sort_option = 2;
+
+  // 이전 응답에서 받은 next_page_token을 그대로 돌려받는다.
+  // 첫 요청에는 받을 토큰이 없으므로 비운다. 이 경우에는 처음부터 페이지를 준다.
+  string page_token = 3;
+}
+
+message ListAuthorsResponse {
+  repeated Author authors = 1;
+  // 다음 페이지를 요청할 때 쓰는 토큰.
+  // 비어 있으면 마지막 페이지이다.
+  string next_page_token = 2;
+}
+
+/*
+   수정
+   공통: 수정할 정보를 담은 객체를 넘긴다.
+        이렇게 하면 book, publisher, author의 필드가 수정되어도 업데이트 필드까지 수정할 필요가 없어진다.
+*/
+
+message UpdateBookRequest {
+  // book.id로 수정할 대상을 찾는다.
+  Book book = 1;
+  // 수정할 field 이름. 예: ["title"]
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message UpdatePublisherRequest {
+  // publisher.id로 수정할 대상을 찾는다.
+  Publisher publisher = 1;
+  // 수정할 field 이름. 예: ["name"]
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message UpdateAuthorRequest {
+  // author.id로 수정할 대상을 찾는다.
+  Author author = 1;
+  // 수정할 field 이름. 예: ["birth_year"]
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+/*
+   삭제
+   메모: google.protobuf.Empty는 Empty 타입이라서 나중에 response를 정의하기 수고스러울 수 있다.
+   주의: book은 author, publisher에 종속이기 때문에 이 둘을 지울 땐 자신을 가리키는 book이 있는지 살필 필요가 있다.
+*/
+
+message DeleteBookRequest {
+  uint64 id = 1; // 삭제할 책의 id
+}
+
+message DeletePublisherRequest {
+  // 이 출판사를 가리키는 책이 있으면 삭제하지 않고 에러를 돌려준다.
+  uint64 id = 1; // 삭제할 출판사의 id
+}
+
+message DeleteAuthorRequest {
+  // 이 저자를 가리키는 책이 있으면 삭제하지 않고 에러를 돌려준다.
+  uint64 id = 1; // 삭제할 저자의 id
+}
