@@ -1496,7 +1496,7 @@ const file_library_v1_book_proto_rawDesc = "" +
 	"\n" +
 	"DeleteBook\x12\x1d.library.v1.DeleteBookRequest\x1a\x16.google.protobuf.Empty\x12M\n" +
 	"\x0fDeletePublisher\x12\".library.v1.DeletePublisherRequest\x1a\x16.google.protobuf.Empty\x12G\n" +
-	"\fDeleteAuthor\x12\x1f.library.v1.DeleteAuthorRequest\x1a\x16.google.protobuf.EmptyB=Z;github.com/JJong2003/library-proto/gen/library/v1;libraryv1b\x06proto3"
+	"\fDeleteAuthor\x12\x1f.library.v1.DeleteAuthorRequest\x1a\x16.google.protobuf.EmptyBEZCgithub.com/JJong2003/library/library-proto/gen/library/v1;libraryv1b\x06proto3"
 
 var (
 	file_library_v1_book_proto_rawDescOnce sync.Once

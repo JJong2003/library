@@ -5,7 +5,7 @@ package library.v1;
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
 
-option go_package = "github.com/JJong2003/library-proto/gen/library/v1;libraryv1";
+option go_package = "github.com/JJong2003/library/library-proto/gen/library/v1;libraryv1";
 
 // 출판사
 message Publisher {

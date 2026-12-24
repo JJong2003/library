@@ -1,4 +1,4 @@
-module github.com/JJong2003/library-proto
+module github.com/JJong2003/library
 
 go 1.27.5
 
