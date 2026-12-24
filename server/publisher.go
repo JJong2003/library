@@ -1,7 +1,9 @@
 package main
 
 import (
+	"cmp"
 	"context"
+	"slices"
 
 	libraryv1 "github.com/JJong2003/library/library-proto/gen/library/v1"
 	"google.golang.org/grpc/codes"
@@ -93,4 +95,61 @@ func (s *bookServer) UpdatePublisher(ctx context.Context, req *libraryv1.UpdateP
 	s.publishers[cloneOriginalPublisher.GetId()] = cloneOriginalPublisher
 	return cloneOriginalPublisher, nil
 
+}
+
+// List
+func (s *bookServer) ListPublishers(ctx context.Context, req *libraryv1.ListPublishersRequest) (*libraryv1.ListPublishersResponse, error) {
+	// 1. 읽기만 하니까 RLock
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	pageSize := req.GetPageSize() //uint32
+	if pageSize > 1000 {
+		return nil, status.Error(codes.InvalidArgument, "1000 이하의 정수로 입력")
+	}
+	if pageSize == 0 {
+		pageSize = 50
+	}
+
+	// 모든 정보를 슬라이스에 담기
+	var pbshrs = make([]*libraryv1.Publisher, 0, len(s.publishers))
+
+	for _, publisher := range s.publishers {
+		pbshrs = append(pbshrs, publisher)
+	}
+
+	// 정렬 조건 살피기
+	switch req.GetSortOption() {
+	case libraryv1.ListPublishersRequest_SORT_OPTION_UNSPECIFIED:
+		// 기본: id 기준 내림차순 정렬하기(최신순)
+		slices.SortFunc(pbshrs, func(a, b *libraryv1.Publisher) int {
+			return cmp.Compare(b.GetId(), a.GetId())
+		})
+
+	case libraryv1.ListPublishersRequest_SORT_OPTION_NAME_ASC:
+		// 이름 오름차순
+		slices.SortFunc(pbshrs, func(a, b *libraryv1.Publisher) int {
+			return cmp.Or(
+				cmp.Compare(a.GetName(), b.GetName()),
+				cmp.Compare(b.GetId(), a.GetId()),
+			)
+		})
+	case libraryv1.ListPublishersRequest_SORT_OPTION_NAME_DESC:
+		// 이름 내림차순
+		slices.SortFunc(pbshrs, func(a, b *libraryv1.Publisher) int {
+			return cmp.Or(
+				cmp.Compare(b.GetName(), a.GetName()),
+				cmp.Compare(b.GetId(), a.GetId()),
+			)
+		})
+	default:
+		// 모르는 옵션 → InvalidArgument
+		return nil, status.Error(codes.InvalidArgument, "그런 옵션은 없습니다.")
+	}
+
+	if len(pbshrs) > int(pageSize) {
+		pbshrs = pbshrs[:pageSize]
+	}
+
+	return &libraryv1.ListPublishersResponse{Publishers: pbshrs}, nil
 }
