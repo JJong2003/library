@@ -93,15 +93,15 @@ message CreateAuthorRequest {
 */
 
 message GetBookRequest {
-  uint64 id = 1; // 읽을 책의 id
+  uint64 book_id = 1; // 읽을 책의 id
 }
 
 message GetPublisherRequest {
-  uint64 id = 1; // 읽을 출판사의 id
+  uint64 publisher_id = 1; // 읽을 출판사의 id
 }
 
 message GetAuthorRequest {
-  uint64 id = 1; // 읽을 저자의 id
+  uint64 author_id = 1; // 읽을 저자의 id
 }
 
 /*
@@ -229,15 +229,15 @@ message UpdateAuthorRequest {
 */
 
 message DeleteBookRequest {
-  uint64 id = 1; // 삭제할 책의 id
+  uint64 book_id = 1; // 삭제할 책의 id
 }
 
 message DeletePublisherRequest {
   // 이 출판사를 가리키는 책이 있으면 삭제하지 않고 에러를 돌려준다.
-  uint64 id = 1; // 삭제할 출판사의 id
+  uint64 publisher_id = 1; // 삭제할 출판사의 id
 }
 
 message DeleteAuthorRequest {
   // 이 저자를 가리키는 책이 있으면 삭제하지 않고 에러를 돌려준다.
-  uint64 id = 1; // 삭제할 저자의 id
+  uint64 author_id = 1; // 삭제할 저자의 id
 }

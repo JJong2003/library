@@ -590,7 +590,7 @@ func (x *CreateAuthorRequest) GetAuthor() *Author {
 
 type GetBookRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"` // 읽을 책의 id
+	BookId        uint64                 `protobuf:"varint,1,opt,name=book_id,json=bookId,proto3" json:"book_id,omitempty"` // 읽을 책의 id
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -625,16 +625,16 @@ func (*GetBookRequest) Descriptor() ([]byte, []int) {
 	return file_library_v1_book_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *GetBookRequest) GetId() uint64 {
+func (x *GetBookRequest) GetBookId() uint64 {
 	if x != nil {
-		return x.Id
+		return x.BookId
 	}
 	return 0
 }
 
 type GetPublisherRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"` // 읽을 출판사의 id
+	PublisherId   uint64                 `protobuf:"varint,1,opt,name=publisher_id,json=publisherId,proto3" json:"publisher_id,omitempty"` // 읽을 출판사의 id
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -669,16 +669,16 @@ func (*GetPublisherRequest) Descriptor() ([]byte, []int) {
 	return file_library_v1_book_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *GetPublisherRequest) GetId() uint64 {
+func (x *GetPublisherRequest) GetPublisherId() uint64 {
 	if x != nil {
-		return x.Id
+		return x.PublisherId
 	}
 	return 0
 }
 
 type GetAuthorRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"` // 읽을 저자의 id
+	AuthorId      uint64                 `protobuf:"varint,1,opt,name=author_id,json=authorId,proto3" json:"author_id,omitempty"` // 읽을 저자의 id
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -713,9 +713,9 @@ func (*GetAuthorRequest) Descriptor() ([]byte, []int) {
 	return file_library_v1_book_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *GetAuthorRequest) GetId() uint64 {
+func (x *GetAuthorRequest) GetAuthorId() uint64 {
 	if x != nil {
-		return x.Id
+		return x.AuthorId
 	}
 	return 0
 }
@@ -1236,7 +1236,7 @@ func (x *UpdateAuthorRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 
 type DeleteBookRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"` // 삭제할 책의 id
+	BookId        uint64                 `protobuf:"varint,1,opt,name=book_id,json=bookId,proto3" json:"book_id,omitempty"` // 삭제할 책의 id
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1271,9 +1271,9 @@ func (*DeleteBookRequest) Descriptor() ([]byte, []int) {
 	return file_library_v1_book_proto_rawDescGZIP(), []int{19}
 }
 
-func (x *DeleteBookRequest) GetId() uint64 {
+func (x *DeleteBookRequest) GetBookId() uint64 {
 	if x != nil {
-		return x.Id
+		return x.BookId
 	}
 	return 0
 }
@@ -1281,7 +1281,7 @@ func (x *DeleteBookRequest) GetId() uint64 {
 type DeletePublisherRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 이 출판사를 가리키는 책이 있으면 삭제하지 않고 에러를 돌려준다.
-	Id            uint64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"` // 삭제할 출판사의 id
+	PublisherId   uint64 `protobuf:"varint,1,opt,name=publisher_id,json=publisherId,proto3" json:"publisher_id,omitempty"` // 삭제할 출판사의 id
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1316,9 +1316,9 @@ func (*DeletePublisherRequest) Descriptor() ([]byte, []int) {
 	return file_library_v1_book_proto_rawDescGZIP(), []int{20}
 }
 
-func (x *DeletePublisherRequest) GetId() uint64 {
+func (x *DeletePublisherRequest) GetPublisherId() uint64 {
 	if x != nil {
-		return x.Id
+		return x.PublisherId
 	}
 	return 0
 }
@@ -1326,7 +1326,7 @@ func (x *DeletePublisherRequest) GetId() uint64 {
 type DeleteAuthorRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 이 저자를 가리키는 책이 있으면 삭제하지 않고 에러를 돌려준다.
-	Id            uint64 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"` // 삭제할 저자의 id
+	AuthorId      uint64 `protobuf:"varint,1,opt,name=author_id,json=authorId,proto3" json:"author_id,omitempty"` // 삭제할 저자의 id
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1361,9 +1361,9 @@ func (*DeleteAuthorRequest) Descriptor() ([]byte, []int) {
 	return file_library_v1_book_proto_rawDescGZIP(), []int{21}
 }
 
-func (x *DeleteAuthorRequest) GetId() uint64 {
+func (x *DeleteAuthorRequest) GetAuthorId() uint64 {
 	if x != nil {
-		return x.Id
+		return x.AuthorId
 	}
 	return 0
 }
@@ -1401,13 +1401,13 @@ const file_library_v1_book_proto_rawDesc = "" +
 	"\x16CreatePublisherRequest\x123\n" +
 	"\tpublisher\x18\x01 \x01(\v2\x15.library.v1.PublisherR\tpublisher\"A\n" +
 	"\x13CreateAuthorRequest\x12*\n" +
-	"\x06author\x18\x01 \x01(\v2\x12.library.v1.AuthorR\x06author\" \n" +
-	"\x0eGetBookRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x04R\x02id\"%\n" +
-	"\x13GetPublisherRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x04R\x02id\"\"\n" +
-	"\x10GetAuthorRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x04R\x02id\"\xbc\x03\n" +
+	"\x06author\x18\x01 \x01(\v2\x12.library.v1.AuthorR\x06author\")\n" +
+	"\x0eGetBookRequest\x12\x17\n" +
+	"\abook_id\x18\x01 \x01(\x04R\x06bookId\"8\n" +
+	"\x13GetPublisherRequest\x12!\n" +
+	"\fpublisher_id\x18\x01 \x01(\x04R\vpublisherId\"/\n" +
+	"\x10GetAuthorRequest\x12\x1b\n" +
+	"\tauthor_id\x18\x01 \x01(\x04R\bauthorId\"\xbc\x03\n" +
 	"\x10ListBooksRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\rR\bpageSize\x12H\n" +
 	"\vsort_option\x18\x02 \x01(\x0e2'.library.v1.ListBooksRequest.SortOptionR\n" +
@@ -1471,13 +1471,13 @@ const file_library_v1_book_proto_rawDesc = "" +
 	"\x13UpdateAuthorRequest\x12*\n" +
 	"\x06author\x18\x01 \x01(\v2\x12.library.v1.AuthorR\x06author\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask\"#\n" +
-	"\x11DeleteBookRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x04R\x02id\"(\n" +
-	"\x16DeletePublisherRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x04R\x02id\"%\n" +
-	"\x13DeleteAuthorRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x04R\x02id2\xc7\b\n" +
+	"updateMask\",\n" +
+	"\x11DeleteBookRequest\x12\x17\n" +
+	"\abook_id\x18\x01 \x01(\x04R\x06bookId\";\n" +
+	"\x16DeletePublisherRequest\x12!\n" +
+	"\fpublisher_id\x18\x01 \x01(\x04R\vpublisherId\"2\n" +
+	"\x13DeleteAuthorRequest\x12\x1b\n" +
+	"\tauthor_id\x18\x01 \x01(\x04R\bauthorId2\xc7\b\n" +
 	"\vBookService\x12=\n" +
 	"\n" +
 	"CreateBook\x12\x1d.library.v1.CreateBookRequest\x1a\x10.library.v1.Book\x12L\n" +

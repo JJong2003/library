@@ -35,9 +35,9 @@ func (s *bookServer) CreateBook(ctx context.Context, req *libraryv1.CreateBookRe
 func (s *bookServer) GetBook(ctx context.Context, req *libraryv1.GetBookRequest) (*libraryv1.BookDetail, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	b, ok := s.books[req.GetId()]
+	b, ok := s.books[req.GetBookId()]
 	if !ok {
-		return nil, status.Errorf(codes.NotFound, "책 %d번이 없습니다", req.GetId())
+		return nil, status.Errorf(codes.NotFound, "책 %d번이 없습니다", req.GetBookId())
 	}
 
 	detail := &libraryv1.BookDetail{
@@ -55,12 +55,12 @@ func (s *bookServer) DeleteBook(ctx context.Context, req *libraryv1.DeleteBookRe
 	s.mu.Lock()
 	defer s.mu.Unlock() // 어차피 지울건데 이게 필요할까 싶기도...
 
-	_, ok := s.books[req.GetId()]
+	_, ok := s.books[req.GetBookId()]
 	if ok {
-		delete(s.books, req.GetId())
+		delete(s.books, req.GetBookId())
 		return &emptypb.Empty{}, nil
 	}
-	return nil, status.Errorf(codes.NotFound, "책 %d번이 없습니다.", req.GetId())
+	return nil, status.Errorf(codes.NotFound, "책 %d번이 없습니다.", req.GetBookId())
 }
 
 // Update

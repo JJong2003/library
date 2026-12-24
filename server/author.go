@@ -24,9 +24,9 @@ func (s *bookServer) CreateAuthor(ctx context.Context, req *libraryv1.CreateAuth
 func (s *bookServer) GetAuthor(ctx context.Context, req *libraryv1.GetAuthorRequest) (*libraryv1.Author, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	a, ok := s.authors[req.GetId()]
+	a, ok := s.authors[req.GetAuthorId()]
 	if !ok {
-		return nil, status.Errorf(codes.NotFound, "저자 %d번이 없습니다", req.GetId())
+		return nil, status.Errorf(codes.NotFound, "저자 %d번이 없습니다", req.GetAuthorId())
 	}
 	return a, nil
 }
