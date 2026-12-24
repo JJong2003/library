@@ -6,6 +6,7 @@ import (
 	libraryv1 "github.com/JJong2003/library/library-proto/gen/library/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -56,3 +57,40 @@ func (s *bookServer) DeletePublisher(ctx context.Context, req *libraryv1.DeleteP
 }
 
 // Update
+func (s *bookServer) UpdatePublisher(ctx context.Context, req *libraryv1.UpdatePublisherRequest) (*libraryv1.Publisher, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	// 수정 가능한 필드: 이름 뿐
+	// 파라미터의 id가 존재하는지 검사
+	newPublisher := req.GetPublisher()
+	originalPublisher, ok := s.publishers[newPublisher.GetId()]
+	if !ok {
+		return nil, status.Errorf(codes.NotFound, "출판사 %d번이 없습니다.", newPublisher.GetId())
+	}
+	// 복사본
+	cloneOriginalPublisher := proto.Clone(originalPublisher).(*libraryv1.Publisher)
+
+	paths := req.GetUpdateMask().GetPaths()
+	if len(paths) <= 0 {
+		return nil, status.Error(codes.InvalidArgument, "수정할 내용이 없습니다.")
+	}
+
+	for _, path := range paths {
+		switch path {
+		case "name":
+			// 수정하려는 이름이 빈 값("")인지 검사
+			if newPublisher.GetName() == "" {
+				return nil, status.Error(codes.InvalidArgument, "빈 이름으로 변경 불가")
+			}
+			cloneOriginalPublisher.Name = newPublisher.GetName()
+		default:
+			return nil, status.Errorf(codes.InvalidArgument, "수정할 수 없는 필드입니다.: %s", path)
+		}
+	}
+
+	// 수정하고서는 수정된 퍼블리셔를 반환
+	s.publishers[cloneOriginalPublisher.GetId()] = cloneOriginalPublisher
+	return cloneOriginalPublisher, nil
+
+}

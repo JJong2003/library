@@ -6,6 +6,7 @@ import (
 	libraryv1 "github.com/JJong2003/library/library-proto/gen/library/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -59,3 +60,43 @@ func (s *bookServer) DeleteAuthor(ctx context.Context, req *libraryv1.DeleteAuth
 }
 
 // Update
+func (s *bookServer) UpdateAuthor(ctx context.Context, req *libraryv1.UpdateAuthorRequest) (*libraryv1.Author, error) {
+	// 수정 가능한 필드: 이름, 생년월일
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	// 작가 id를 보고 존재하는지 먼저 확인하고
+	originalAuthor, ok := s.authors[req.GetAuthor().GetId()]
+	if !ok {
+		return nil, status.Error(codes.NotFound, "그런 작가 여기 없습니다")
+	}
+
+	cloneOriginalAuthor := proto.Clone(originalAuthor).(*libraryv1.Author)
+
+	// 수정하려는 내용이 수정할 수 있는 내용인지 검사
+	paths := req.GetUpdateMask().GetPaths()
+	if len(paths) <= 0 {
+		return nil, status.Error(codes.InvalidArgument, "수정할 내용이 없습니다.")
+	}
+
+	for _, path := range paths {
+		switch path {
+		case "name":
+			if req.GetAuthor().GetName() == "" {
+				return nil, status.Error(codes.InvalidArgument, "이름 넣어주세용")
+			}
+			cloneOriginalAuthor.Name = req.GetAuthor().GetName()
+		case "birth_year":
+			if req.GetAuthor().GetBirthYear() == 0 {
+				return nil, status.Error(codes.InvalidArgument, "태어난 해를 적으세용")
+			}
+			cloneOriginalAuthor.BirthYear = req.GetAuthor().BirthYear
+		default:
+			return nil, status.Errorf(codes.InvalidArgument, "수정할 수 없는 필드입니다.: %s", path)
+		}
+	}
+	// 업데이트 한 작가 돌려줌
+	s.authors[cloneOriginalAuthor.GetId()] = cloneOriginalAuthor
+	return cloneOriginalAuthor, nil
+}

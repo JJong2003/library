@@ -72,7 +72,7 @@ func (s *bookServer) UpdateBook(ctx context.Context, req *libraryv1.UpdateBookRe
 	newBook := req.GetBook()
 
 	// 수정하려는 책의 id가 존재하는지 검사한다.
-	old, ok := s.books[newBook.GetId()]
+	originalBook, ok := s.books[newBook.GetId()]
 	if !ok {
 		return nil, status.Errorf(codes.NotFound, "책 %d번이 없습니다.", req.GetBook().GetId())
 	}
@@ -84,7 +84,7 @@ func (s *bookServer) UpdateBook(ctx context.Context, req *libraryv1.UpdateBookRe
 		return nil, status.Error(codes.InvalidArgument, "수정할 내용이 없습니다(기존 내용과 같다는 의미가 아님).")
 	}
 
-	oldClone := proto.Clone(old).(*libraryv1.Book) // 책을 내용까지 깊은 복사.(타입 단언)
+	cloneOriginalBook := proto.Clone(originalBook).(*libraryv1.Book) // 책을 내용까지 깊은 복사.(타입 단언)
 
 	// 각 마스크 필드에 따라서 책 정보를 수정한다.
 	// 매 케이스마다 정말 수정할 내용이 있는지도 검사한다(빈 문자열, nil 등)
@@ -96,7 +96,7 @@ func (s *bookServer) UpdateBook(ctx context.Context, req *libraryv1.UpdateBookRe
 			if newBook.GetTitle() == "" {
 				return nil, status.Errorf(codes.InvalidArgument, "빈 제목으로 수정하지 못합니다.")
 			}
-			oldClone.Title = newBook.GetTitle()
+			cloneOriginalBook.Title = newBook.GetTitle()
 		case "authors":
 			newAuthors := newBook.GetAuthors()
 			if len(newAuthors) <= 0 {
@@ -109,7 +109,7 @@ func (s *bookServer) UpdateBook(ctx context.Context, req *libraryv1.UpdateBookRe
 				}
 			}
 			// 작가가 모두 있으면 수정
-			oldClone.Authors = newAuthors
+			cloneOriginalBook.Authors = newAuthors
 		case "publisher_id":
 			// 출판사 id 검증
 			_, ok := s.publishers[newBook.GetPublisherId()]
@@ -117,22 +117,22 @@ func (s *bookServer) UpdateBook(ctx context.Context, req *libraryv1.UpdateBookRe
 				return nil, status.Errorf(codes.InvalidArgument, "출판사 %d번이 없습니다.", newBook.GetPublisherId())
 			}
 			// 출판사 존재함
-			oldClone.PublisherId = newBook.GetPublisherId()
+			cloneOriginalBook.PublisherId = newBook.GetPublisherId()
 		case "isbn":
 			if newBook.GetIsbn() == "" {
 				return nil, status.Errorf(codes.InvalidArgument, "빈 isbn으로 수정하지 못합니다.")
 			}
-			oldClone.Isbn = newBook.GetIsbn()
+			cloneOriginalBook.Isbn = newBook.GetIsbn()
 		case "published_year":
 			if newBook.GetPublishedYear() == 0 {
 				return nil, status.Errorf(codes.InvalidArgument, "출간 연도를 입력해주세요.")
 			}
-			oldClone.PublishedYear = newBook.PublishedYear
+			cloneOriginalBook.PublishedYear = newBook.PublishedYear
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "수정할 수 없는 필드입니다.: %s", path)
 		}
 	}
-	s.books[oldClone.Id] = oldClone
-	return oldClone, nil
+	s.books[cloneOriginalBook.Id] = cloneOriginalBook
+	return cloneOriginalBook, nil
 
 }
