@@ -4,6 +4,8 @@ import (
 	"sync"
 
 	libraryv1 "github.com/JJong2003/library/library-proto/gen/library/v1"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 // bookServer는 데이터를 메모리에만 저장한다. 서버를 끄면 사라진다.
@@ -30,4 +32,12 @@ func newBookServer() *bookServer {
 func (s *bookServer) nextID() uint64 {
 	s.lastID++
 	return s.lastID
+}
+
+// validateYear는 연도가 1~3000 사이인지 검사한다. nil은 "모름"이므로 통과시킨다.
+func validateYear(field string, year *int32) error {
+	if year != nil && (*year < 1 || *year > 3000) {
+		return status.Errorf(codes.InvalidArgument, "%s는 1~3000 사이여야 합니다: %d", field, *year)
+	}
+	return nil
 }

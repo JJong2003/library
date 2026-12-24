@@ -18,6 +18,9 @@ func (s *bookServer) CreateAuthor(ctx context.Context, req *libraryv1.CreateAuth
 	if a.GetName() == "" {
 		return nil, status.Error(codes.InvalidArgument, "author.name이 필요합니다")
 	}
+	if err := validateYear("birth_year", a.BirthYear); err != nil {
+		return nil, err
+	}
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -91,8 +94,9 @@ func (s *bookServer) UpdateAuthor(ctx context.Context, req *libraryv1.UpdateAuth
 			}
 			cloneOriginalAuthor.Name = req.GetAuthor().GetName()
 		case "birth_year":
-			if req.GetAuthor().GetBirthYear() == 0 {
-				return nil, status.Error(codes.InvalidArgument, "태어난 해를 적으세요")
+			// 값이 없으면(nil) "모름"으로 비운다.
+			if err := validateYear("birth_year", req.GetAuthor().BirthYear); err != nil {
+				return nil, err
 			}
 			cloneOriginalAuthor.BirthYear = req.GetAuthor().BirthYear
 		default:

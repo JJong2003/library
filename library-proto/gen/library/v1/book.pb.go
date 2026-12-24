@@ -251,7 +251,7 @@ func (x *Publisher) GetName() string {
 type Author struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`                                   // 저자 이름
-	BirthYear     *int32                 `protobuf:"varint,2,opt,name=birth_year,json=birthYear,proto3,oneof" json:"birth_year,omitempty"` // 저자 출생연도, 모르면 비움
+	BirthYear     *int32                 `protobuf:"varint,2,opt,name=birth_year,json=birthYear,proto3,oneof" json:"birth_year,omitempty"` // 저자 출생연도 (1~3000), 모르면 비움
 	Id            uint64                 `protobuf:"varint,3,opt,name=id,proto3" json:"id,omitempty"`                                      // 저자 고유 id (동명이인 구분)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -315,7 +315,7 @@ type Book struct {
 	Authors       []uint64               `protobuf:"varint,2,rep,packed,name=authors,proto3" json:"authors,omitempty"`                                 // 저자 (공동 저자). 순서가 저자 표시 순서이다.
 	PublisherId   uint64                 `protobuf:"varint,3,opt,name=publisher_id,json=publisherId,proto3" json:"publisher_id,omitempty"`             // 출판사
 	Isbn          string                 `protobuf:"bytes,4,opt,name=isbn,proto3" json:"isbn,omitempty"`                                               // ISBN
-	PublishedYear *int32                 `protobuf:"varint,5,opt,name=published_year,json=publishedYear,proto3,oneof" json:"published_year,omitempty"` // 출간 연도
+	PublishedYear *int32                 `protobuf:"varint,5,opt,name=published_year,json=publishedYear,proto3,oneof" json:"published_year,omitempty"` // 출간 연도 (1~3000), 모르면 비움
 	Id            uint64                 `protobuf:"varint,6,opt,name=id,proto3" json:"id,omitempty"`                                                  // 테이블에서 찾을 수 있는 고유 id
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

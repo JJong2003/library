@@ -16,7 +16,7 @@ message Publisher {
 // 저자
 message Author {
   string name = 1; // 저자 이름
-  optional int32 birth_year = 2; // 저자 출생연도, 모르면 비움
+  optional int32 birth_year = 2; // 저자 출생연도 (1~3000), 모르면 비움
   uint64 id = 3; // 저자 고유 id (동명이인 구분)
 }
 
@@ -26,7 +26,7 @@ message Book {
   repeated uint64 authors = 2; // 저자 (공동 저자). 순서가 저자 표시 순서이다.
   uint64 publisher_id = 3; // 출판사
   string isbn = 4; // ISBN
-  optional int32 published_year = 5; // 출간 연도
+  optional int32 published_year = 5; // 출간 연도 (1~3000), 모르면 비움
   uint64 id = 6; // 테이블에서 찾을 수 있는 고유 id
 }
 
