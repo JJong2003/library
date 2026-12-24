@@ -84,12 +84,12 @@ func (s *bookServer) UpdateAuthor(ctx context.Context, req *libraryv1.UpdateAuth
 		switch path {
 		case "name":
 			if req.GetAuthor().GetName() == "" {
-				return nil, status.Error(codes.InvalidArgument, "이름 넣어주세용")
+				return nil, status.Error(codes.InvalidArgument, "이름 넣어주세요")
 			}
 			cloneOriginalAuthor.Name = req.GetAuthor().GetName()
 		case "birth_year":
 			if req.GetAuthor().GetBirthYear() == 0 {
-				return nil, status.Error(codes.InvalidArgument, "태어난 해를 적으세용")
+				return nil, status.Error(codes.InvalidArgument, "태어난 해를 적으세요")
 			}
 			cloneOriginalAuthor.BirthYear = req.GetAuthor().BirthYear
 		default:

@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"slices"
+	"strconv"
 
 	libraryv1 "github.com/JJong2003/library/library-proto/gen/library/v1"
 	"google.golang.org/grpc/codes"
@@ -147,9 +148,33 @@ func (s *bookServer) ListPublishers(ctx context.Context, req *libraryv1.ListPubl
 		return nil, status.Error(codes.InvalidArgument, "그런 옵션은 없습니다.")
 	}
 
-	if len(pbshrs) > int(pageSize) {
-		pbshrs = pbshrs[:pageSize]
+	// 토큰이 있는지 검사한다.
+	// 토큰이 있으면 거기서부터 페이징을 한다.
+	if token := req.GetPageToken(); token != "" {
+		lastID, err := strconv.ParseUint(token, 10, 64)
+		if err != nil {
+			return nil, status.Error(codes.InvalidArgument, "잘못된 토큰입니다.")
+		}
+
+		// lastID를 pbshrs에서 찾는다.
+		idx := slices.IndexFunc(pbshrs, func(p *libraryv1.Publisher) bool { return p.GetId() == lastID })
+
+		// 없으면 문제 있음 -> 삭제나 잘못된 토큰 입력
+		if idx == -1 {
+			return nil, status.Error(codes.InvalidArgument, "페이지 토큰이 올바르지 않습니다.")
+		}
+
+		// 문제 없으므로 인덱스 슬라이싱
+		pbshrs = pbshrs[idx+1:]
 	}
 
-	return &libraryv1.ListPublishersResponse{Publishers: pbshrs}, nil
+	var nxtPageToken string
+	// 자르려는 크기보다, 남은 크기가 더 적은지 검사해봐야 함
+	if len(pbshrs) > int(pageSize) {
+		pbshrs = pbshrs[:pageSize]
+		nxtPageToken = strconv.FormatUint(pbshrs[len(pbshrs)-1].GetId(), 10) //토큰 생성
+	}
+
+	// 응답에 넣기
+	return &libraryv1.ListPublishersResponse{Publishers: pbshrs, NextPageToken: nxtPageToken}, nil
 }
