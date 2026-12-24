@@ -1,7 +1,10 @@
 package main
 
 import (
+	"cmp"
 	"context"
+	"slices"
+	"strconv"
 
 	libraryv1 "github.com/JJong2003/library/library-proto/gen/library/v1"
 	"google.golang.org/grpc/codes"
@@ -99,4 +102,113 @@ func (s *bookServer) UpdateAuthor(ctx context.Context, req *libraryv1.UpdateAuth
 	// 업데이트 한 작가 돌려줌
 	s.authors[cloneOriginalAuthor.GetId()] = cloneOriginalAuthor
 	return cloneOriginalAuthor, nil
+}
+
+// List
+func (s *bookServer) ListAuthors(ctx context.Context, req *libraryv1.ListAuthorsRequest) (*libraryv1.ListAuthorsResponse, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	pageSize := req.GetPageSize()
+	if pageSize > 1000 {
+		return nil, status.Error(codes.InvalidArgument, "1000 이하의 정수로 입력")
+	}
+	if pageSize == 0 {
+		pageSize = 50
+	}
+
+	// 모든 저자를 슬라이스에 담기
+	authors := make([]*libraryv1.Author, 0, len(s.authors))
+	for _, author := range s.authors {
+		authors = append(authors, author)
+	}
+
+	// 정렬 조건 살피기
+	// 값이 같으면 다음 기준으로 비교하고, 마지막은 항상 id로 끝내 순서를 고정한다.
+	switch req.GetSortOption() {
+	case libraryv1.ListAuthorsRequest_SORT_OPTION_UNSPECIFIED:
+		// 기본: id 내림차순(최신순)
+		slices.SortFunc(authors, func(a, b *libraryv1.Author) int {
+			return cmp.Compare(b.GetId(), a.GetId())
+		})
+	case libraryv1.ListAuthorsRequest_SORT_OPTION_NAME_ASC:
+		// 이름 오름차순
+		slices.SortFunc(authors, func(a, b *libraryv1.Author) int {
+			return cmp.Or(
+				cmp.Compare(a.GetName(), b.GetName()),
+				compareBirthYear(a, b, false),
+				cmp.Compare(b.GetId(), a.GetId()),
+			)
+		})
+	case libraryv1.ListAuthorsRequest_SORT_OPTION_NAME_DESC:
+		// 이름 내림차순
+		slices.SortFunc(authors, func(a, b *libraryv1.Author) int {
+			return cmp.Or(
+				cmp.Compare(b.GetName(), a.GetName()),
+				compareBirthYear(a, b, false),
+				cmp.Compare(b.GetId(), a.GetId()),
+			)
+		})
+	case libraryv1.ListAuthorsRequest_SORT_OPTION_BIRTH_YEAR_ASC:
+		// 출생연도 오름차순
+		slices.SortFunc(authors, func(a, b *libraryv1.Author) int {
+			return cmp.Or(
+				compareBirthYear(a, b, false),
+				cmp.Compare(a.GetName(), b.GetName()),
+				cmp.Compare(b.GetId(), a.GetId()),
+			)
+		})
+	case libraryv1.ListAuthorsRequest_SORT_OPTION_BIRTH_YEAR_DESC:
+		// 출생연도 내림차순
+		slices.SortFunc(authors, func(a, b *libraryv1.Author) int {
+			return cmp.Or(
+				compareBirthYear(a, b, true),
+				cmp.Compare(a.GetName(), b.GetName()),
+				cmp.Compare(b.GetId(), a.GetId()),
+			)
+		})
+	default:
+		return nil, status.Error(codes.InvalidArgument, "그런 옵션은 없습니다.")
+	}
+
+	// 토큰은 이전 페이지에서 마지막으로 보낸 저자의 id이다. 그다음 저자부터 보낸다.
+	if token := req.GetPageToken(); token != "" {
+		lastID, err := strconv.ParseUint(token, 10, 64)
+		if err != nil {
+			return nil, status.Error(codes.InvalidArgument, "잘못된 토큰입니다.")
+		}
+
+		idx := slices.IndexFunc(authors, func(a *libraryv1.Author) bool { return a.GetId() == lastID })
+		// 저자가 그 사이 삭제됐거나 잘못된 토큰인 경우
+		if idx == -1 {
+			return nil, status.Error(codes.InvalidArgument, "페이지 토큰이 올바르지 않습니다.")
+		}
+		authors = authors[idx+1:]
+	}
+
+	// 남은 저자가 pageSize보다 많을 때만 자르고 다음 토큰을 만든다.
+	var nextPageToken string
+	if len(authors) > int(pageSize) {
+		authors = authors[:pageSize]
+		nextPageToken = strconv.FormatUint(authors[len(authors)-1].GetId(), 10)
+	}
+
+	return &libraryv1.ListAuthorsResponse{Authors: authors, NextPageToken: nextPageToken}, nil
+}
+
+// compareBirthYear는 출생연도를 비교한다.
+// 출생연도를 모르는 저자는 정렬 방향과 상관없이 뒤로 보낸다.
+func compareBirthYear(a, b *libraryv1.Author, desc bool) int {
+	switch {
+	case a.BirthYear == nil && b.BirthYear == nil:
+		return 0
+	case a.BirthYear == nil:
+		return 1
+	case b.BirthYear == nil:
+		return -1
+	}
+	if desc {
+		return cmp.Compare(b.GetBirthYear(), a.GetBirthYear())
+	}
+	return cmp.Compare(a.GetBirthYear(), b.GetBirthYear())
 }
